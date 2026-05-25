@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Criadero Hegora — Administración</title>
+<style>
+/* ========== PALETA TIERRA / MADERA ========== */
+:root{
+  --bg: #F5EDE0;
+  --surface: #FFFFFF;
+  --surface-2: #FAF3E7;
+  --surface-3: #EFE4D0;
+  --border: #D9C7AE;
+  --border-soft: #E8DCC4;
+  --wood-darkest: #4A2C1A;
+  --wood-dark: #6B4226;
+  --wood: #8B5A3C;
+  --wood-light: #B08968;
+  --accent: #C8A24B;
+  --accent-dark: #A8852E;
+  --terracotta: #B85450;
+  --terracotta-dark: #8B3A36;
+  --green: #6B8E4E;
+  --green-dark: #4F6E36;
+  --text: #2C1810;
+  --text-muted: #7A6855;
+  --shadow: 0 1px 2px rgba(74,44,26,.06), 0 4px 12px rgba(74,44,26,.06);
+  --shadow-lg: 0 8px 24px rgba(74,44,26,.12);
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+body{
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14.5px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:14.5px}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,h4{margin:0;font-weight:600;color:var(--wood-darkest)}
+
+/* ========== LAYOUT ========== */
+.app{display:grid;grid-template-columns:240px 1fr;grid-template-rows:auto 1fr;min-height:100vh}
+header.topbar{
+  grid-column: 1 / -1;
+  background: var(--wood-darkest);
+  color: #F5EDE0;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 3px solid var(--accent);
+}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:18px;letter-spacing:.4px}
+.brand-logo{
+  width:54px;height:54px;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.brand-logo svg{width:100%;height:100%;display:block}
+.brand-logo svg path{fill:#F5EDE0 !important}
+.brand-sub{font-size:11px;font-weight:400;color:var(--wood-light);letter-spacing:1px;text-transform:uppercase}
+.topbar-actions{display:flex;gap:8px}
+.btn{
+  border:1px solid transparent;
+  padding:8px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13.5px;
+  font-weight: 500;
+  display:inline-flex;align-items:center;gap:6px;
+  transition: all .15s ease;
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+.btn:hover{background: var(--surface-2)}
+.btn-primary{background: var(--accent); color: var(--wood-darkest); border-color: var(--accent-dark); font-weight:600}
+.btn-primary:hover{background: var(--accent-dark); color:#fff}
+.btn-ghost{background:transparent;border-color:rgba(245,237,224,.25);color:#F5EDE0}
+.btn-ghost:hover{background:rgba(245,237,224,.1)}
+.btn-danger{background: var(--terracotta); color:#fff; border-color: var(--terracotta-dark)}
+.btn-danger:hover{background: var(--terracotta-dark)}
+.btn-sm{padding:5px 10px;font-size:12.5px}
+.btn-icon{padding:6px;width:32px;height:32px;justify-content:center}
+
+/* ========== SIDEBAR ========== */
+nav.sidebar{
+  background: var(--surface-2);
+  border-right: 1px solid var(--border);
+  padding: 20px 12px;
+  display:flex;flex-direction:column;gap:4px;
+}
+.nav-item{
+  display:flex;align-items:center;gap:12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-weight: 500;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all .12s ease;
+  border:none;background:transparent;width:100%;text-align:left;
+}
+.nav-item:hover{background: var(--surface-3); color: var(--wood-dark)}
+.nav-item.active{background: var(--wood-dark); color:#F5EDE0}
+.nav-item.active svg{color: var(--accent)}
+.nav-item svg{width:18px;height:18px;flex-shrink:0}
+.nav-section{
+  font-size:11px;font-weight:600;color:var(--text-muted);
+  text-transform:uppercase;letter-spacing:1px;
+  padding: 16px 14px 6px;
+}
+
+/* ========== MAIN ========== */
+main.content{padding: 28px 32px; overflow-y:auto}
+.page-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom: 22px;flex-wrap:wrap;gap:12px;
+}
+.page-title{font-size:24px;font-weight:700;color:var(--wood-darkest);display:flex;align-items:center;gap:10px}
+.page-title svg{color:var(--accent)}
+.page-subtitle{color:var(--text-muted);font-size:13.5px;margin-top:4px}
+
+/* ========== TOOLBAR (search + filters) ========== */
+.toolbar{
+  display:flex;gap:10px;flex-wrap:wrap;align-items:center;
+  background: var(--surface);
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-soft);
+  margin-bottom: 16px;
+}
+.search-box{
+  display:flex;align-items:center;gap:8px;
+  flex: 1; min-width:220px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  padding: 7px 10px;
+}
+.search-box svg{width:16px;height:16px;color:var(--text-muted)}
+.search-box input{
+  border:none;background:transparent;outline:none;flex:1;
+  color:var(--text);
+}
+.filter-group{display:flex;gap:6px;flex-wrap:wrap}
+.chip{
+  padding:6px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  background: var(--surface-2);
+  border:1px solid var(--border-soft);
+  color: var(--text-muted);
+  cursor:pointer;
+  transition:all .12s;
+}
+.chip:hover{background:var(--surface-3)}
+.chip.active{background:var(--wood-dark);color:#F5EDE0;border-color:var(--wood-dark)}
+
+/* ========== STAT CARDS ========== */
+.stats{
+  display:grid;grid-template-columns: repeat(auto-fit, minmax(160px,1fr));
+  gap:14px;margin-bottom: 22px;
+}
+.stat{
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display:flex;align-items:center;gap:12px;
+  box-shadow: var(--shadow);
+}
+.stat-icon{
+  width:42px;height:42px;border-radius: var(--radius-sm);
+  background: var(--surface-3);
+  color: var(--wood);
+  display:flex;align-items:center;justify-content:center;
+}
+.stat-icon svg{width:22px;height:22px}
+.stat-num{font-size:22px;font-weight:700;color:var(--wood-darkest);line-height:1}
+.stat-label{font-size:12px;color:var(--text-muted);margin-top:3px;text-transform:uppercase;letter-spacing:.6px}
+.stat.gold{border-left-color: var(--accent)}
+.stat.green{border-left-color: var(--green)}
+.stat.terra{border-left-color: var(--terracotta)}
+.stat.wood{border-left-color: var(--wood)}
+
+/* ========== HORSE CARDS GRID ========== */
+.cards-grid{
+  display:grid;grid-template-columns: repeat(auto-fill, minmax(280px,1fr));
+  gap:16px;
+}
+.horse-card{
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: transform .15s ease, box-shadow .15s ease;
+  display:flex;flex-direction:column;gap:10px;
+  position:relative;
+  overflow:hidden;
+}
+.horse-card::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:3px;
+  background: linear-gradient(90deg, var(--accent), var(--wood-light));
+}
+.horse-card:hover{transform:translateY(-2px);box-shadow: var(--shadow-lg)}
+.hc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.hc-name{font-size:16px;font-weight:600;color:var(--wood-darkest);text-transform:capitalize}
+.hc-reg{font-size:12px;color:var(--text-muted);margin-top:2px}
+.hc-age-pill{
+  background: var(--surface-3);
+  color: var(--wood-dark);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.hc-meta{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;color:var(--text-muted)}
+.hc-meta-row{display:flex;gap:6px;align-items:center}
+.hc-alerts{display:flex;flex-direction:column;gap:5px;margin-top:4px}
+.alert-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.alert-pill svg{width:13px;height:13px}
+.alert-gold{background: #FAF1D6; color: var(--accent-dark); border: 1px solid #E8D596}
+.alert-terra{background: #F8DDD9; color: var(--terracotta-dark); border: 1px solid #EBB7B0}
+.alert-green{background: #E2EBD7; color: var(--green-dark); border: 1px solid #BFD2A4}
+.alert-wood{background: var(--surface-3); color: var(--wood-dark); border: 1px solid var(--border)}
+
+/* ========== TABLE ========== */
+.table-wrap{
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+table{width:100%;border-collapse:collapse}
+th,td{padding:11px 14px;text-align:left;font-size:13.5px;border-bottom:1px solid var(--border-soft)}
+th{background: var(--surface-2);font-weight:600;color:var(--wood-darkest);font-size:12.5px;text-transform:uppercase;letter-spacing:.5px}
+tr:last-child td{border-bottom:none}
+tr.clickable{cursor:pointer}
+tr.clickable:hover{background: var(--surface-2)}
+td.actions{text-align:right;white-space:nowrap}
+.cell-name{font-weight:600;text-transform:capitalize;color:var(--wood-darkest)}
+.cell-muted{color:var(--text-muted)}
+
+/* ========== MODAL ========== */
+.overlay{
+  position:fixed;inset:0;background:rgba(44,24,16,.5);
+  display:none;align-items:center;justify-content:center;
+  z-index: 100;padding:16px;
+}
+.overlay.show{display:flex}
+.modal{
+  background: var(--surface);
+  border-radius: var(--radius);
+  width:100%;max-width: 580px;
+  max-height: 90vh;overflow-y:auto;
+  box-shadow: var(--shadow-lg);
+  border-top: 4px solid var(--accent);
+}
+.modal-head{
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border-soft);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.modal-title{font-size:18px;font-weight:600;color:var(--wood-darkest)}
+.modal-body{padding: 18px 22px}
+.modal-foot{
+  padding: 14px 22px;
+  border-top: 1px solid var(--border-soft);
+  display:flex;justify-content:flex-end;gap:8px;
+  background: var(--surface-2);
+}
+.close-x{
+  background:transparent;border:none;
+  width:32px;height:32px;border-radius: var(--radius-sm);
+  cursor:pointer;color:var(--text-muted);
+  display:flex;align-items:center;justify-content:center;
+}
+.close-x:hover{background: var(--surface-2);color:var(--wood-dark)}
+
+/* ========== FORM ========== */
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.field label{font-size:12.5px;font-weight:600;color:var(--wood-darkest);text-transform:uppercase;letter-spacing:.5px}
+.field .help{font-size:11.5px;color:var(--text-muted);margin-top:2px}
+.field input, .field select, .field textarea{
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  outline: none;
+  transition: border-color .12s, box-shadow .12s;
+}
+.field input:focus, .field select:focus, .field textarea:focus{
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(200,162,75,.18);
+}
+.field input.error, .field select.error{border-color: var(--terracotta); box-shadow: 0 0 0 3px rgba(184,84,80,.15)}
+.field-error{font-size:11.5px;color:var(--terracotta-dark);margin-top:2px}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* ========== TOAST ========== */
+.toast{
+  position: fixed;bottom: 24px;right:24px;
+  background: var(--wood-darkest);color:#F5EDE0;
+  padding: 12px 18px;border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  display:flex;align-items:center;gap:10px;
+  transform: translateY(120%);transition: transform .25s ease;
+  z-index: 200;
+}
+.toast.show{transform: translateY(0)}
+.toast.ok{border-left:4px solid var(--green)}
+.toast.err{border-left:4px solid var(--terracotta)}
+.toast.info{border-left:4px solid var(--accent)}
+
+/* ========== EMPTY STATE ========== */
+.empty{
+  text-align:center;padding: 40px 20px;
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--text-muted);
+}
+.empty svg{width:42px;height:42px;color:var(--wood-light);margin-bottom:8px}
+.empty h3{margin-bottom:6px;color:var(--wood-dark)}
+
+/* ========== DETAIL VIEW ========== */
+.detail-grid{display:grid;grid-template-columns: 280px 1fr;gap:18px}
+.detail-side{
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow);
+  height: fit-content;
+}
+.detail-main{display:flex;flex-direction:column;gap:14px}
+.detail-side h3{margin-bottom:10px;font-size:15px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px}
+.kv dt{color:var(--text-muted);font-weight:500}
+.kv dd{margin:0;color:var(--text);font-weight:500}
+.detail-block{
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+.detail-block-head{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom: 10px;
+}
+.detail-block h4{font-size:14.5px;display:flex;align-items:center;gap:8px}
+.detail-block h4 svg{color:var(--accent);width:18px;height:18px}
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 860px){
+  .app{grid-template-columns: 1fr}
+  nav.sidebar{
+    flex-direction:row;overflow-x:auto;padding:8px;
+    border-right:none;border-bottom:1px solid var(--border);
+  }
+  .nav-item{flex-shrink:0;padding:8px 12px;font-size:13px}
+  .nav-section{display:none}
+  main.content{padding:18px}
+  .detail-grid{grid-template-columns:1fr}
+  .row-2{grid-template-columns:1fr}
+}
+@media (max-width: 480px){
+  .topbar-actions .btn span{display:none}
+  .page-title{font-size:20px}
+}
+
+/* ========== UTILS ========== */
+.text-muted{color:var(--text-muted)}
+.text-bold{font-weight:600}
+.flex-gap{display:flex;gap:10px;align-items:center}
+.spacer{flex:1}
+.hidden{display:none !important}
+.mb-0{margin-bottom:0 !important}
+.mt-12{margin-top:12px}
+.text-cap{text-transform:capitalize}
+</style>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ========== HEADER ========== -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="218 175 168 240"><path transform="matrix(1,0,0,-1,375.4062,356.0483)" d="M0 0C-.844 13.662-4.283 24.262-10.482 34.532-23.583 56.243-44.402 73.123-59.52 85.815-72.538 96.746-119.942 126.357-99.589 151.071-87.011 166.344-55.438 157.689-55.438 157.689-55.438 157.689-64.393 161.915-72.008 162.995-88.825 165.38-111.937 158.956-116.948 142.269-119.916 132.387-116.311 121.553-109.802 113.618-102.986 105.308-95.407 100.435-87.958 94.012-61.952 71.591-19.189 48.213-12.54 4.21-5.402-43.021-59.426-54.607-74.025-54.887-99.713-55.38-142.046-37.903-145.617-4.772-145.429-48.945-96.257-63.596-74.493-63.73-52.126-63.871-30.17-58.167-14.91-41.908-3.371-29.619 .842-13.664 0 0" fill="#4F0717"/><path transform="matrix(1,0,0,-1,343.0723,366.7051)" d="M0 0C-.48 0-.969 .066-1.455 .205-4.255 1.007-5.874 3.928-5.072 6.729-1.659 18.636-6.715 24.077-6.932 24.302L-3.216 28.045 .42 31.865C.828 31.477 10.326 22.167 5.068 3.821 4.404 1.507 2.294 0 0 0" fill="#4F0717"/><path transform="matrix(1,0,0,-1,249.1567,366.7051)" d="M0 0C-2.293 0-4.404 1.507-5.068 3.822-10.324 22.167-.827 31.477-.42 31.864L6.852 24.226 6.933 24.303C6.715 24.077 1.66 18.636 5.073 6.727 5.875 3.928 4.255 1.007 1.455 .205 .97 .066 .481 0 0 0" fill="#4F0717"/><path transform="matrix(1,0,0,-1,319.4297,359.4185)" d="M0 0C-.877 0-1.765 .219-2.583 .68-5.116 2.106-6.017 5.313-4.599 7.849-4.506 8.019 1.133 18.626-3.185 24.843-5.707 28.474-12.913 30.65-23.474 30.969-26.386 31.058-28.675 33.488-28.586 36.4-28.5 39.257-26.157 41.515-23.318 41.515-23.264 41.515-23.209 41.514-23.156 41.513-8.559 41.072 .808 37.587 5.479 30.858 13.658 19.08 4.974 3.352 4.6 2.688 3.631 .967 1.843 0 0 0" fill="#4F0717"/><path transform="matrix(1,0,0,-1,272.7988,359.4185)" d="M0 0C-1.843 0-3.631 .968-4.601 2.688-4.974 3.353-13.657 19.082-5.479 30.858-.805 37.587 8.562 41.072 23.157 41.513 26.047 41.547 28.5 39.311 28.587 36.4 28.676 33.488 26.387 31.058 23.475 30.969 12.914 30.651 5.708 28.474 3.184 24.842-.49 19.549 3.058 10.586 4.592 7.862 6.02 5.324 5.121 2.108 2.582 .679 1.765 .219 .877 0 0 0" fill="#4F0717"/><path transform="matrix(1,0,0,-1,296.1147,357.6841)" d="M0 0C-2.913 0-5.274 2.361-5.274 5.273V34.506C-5.274 37.419-2.913 39.78 0 39.78 2.913 39.78 5.274 37.419 5.274 34.506V5.273C5.274 2.361 2.913 0 0 0" fill="#4F0717"/><path transform="matrix(1,0,0,-1,342.75,368.0308)" d="M0 0C-.857 0-1.727 .209-2.53 .65-2.691 .737-19.643 9.762-45.301 9.762-45.724 9.762-46.146 9.759-46.574 9.753H-46.636C-49.521 9.753-51.875 12.075-51.909 14.966-51.942 17.878-49.609 20.267-46.697 20.301-17.4 20.653 1.739 10.339 2.539 9.9 5.094 8.499 6.029 5.294 4.629 2.74 3.67 .99 1.863 0 0 0" fill="#4F0717"/><path transform="matrix(1,0,0,-1,249.4863,368.0249)" d="M0 0C-1.869 0-3.679 .994-4.636 2.748-6.028 5.301-5.096 8.496-2.546 9.894-1.745 10.333 17.389 20.644 46.69 20.295 49.602 20.261 51.936 17.873 51.902 14.96 51.868 12.069 49.514 9.748 46.629 9.748H46.566C46.141 9.753 45.716 9.756 45.294 9.756 19.632 9.756 2.684 .731 2.514 .639 1.713 .206 .851 0 0 0" fill="#4F0717"/><path transform="matrix(1,0,0,-1,258.4067,382.8188)" d="M0 0C-1.531 0-3.052 .676-4.102 1.967-5.939 4.228-5.553 7.583-3.294 9.42-2.179 10.325 8.466 18.232 37.75 17.919 40.663 17.885 42.997 15.497 42.963 12.585 42.929 9.693 40.575 7.372 37.691 7.372H37.629C12.276 7.705 3.363 1.233 3.275 1.168 2.306 .381 1.15 0 0 0" fill="#4F0717"/><path transform="matrix(1,0,0,-1,333.748,382.7651)" d="M0 0C-1.168 0-2.345 .387-3.323 1.181-3.328 1.181-12.248 7.619-37.591 7.318H-37.653C-40.537 7.318-42.891 9.639-42.925 12.531-42.958 15.443-40.625 17.832-37.712 17.866-8.397 18.184 2.216 10.273 3.331 9.367 5.59 7.529 5.934 4.208 4.097 1.947 3.054 .665 1.534 0 0 0" fill="#4F0717"/><path transform="matrix(1,0,0,-1,0,792)" d="M301.389 465.136H290.841V499.78099H301.389Z" fill="#4F0717"/><path transform="matrix(1,0,0,-1,0,792)" d="M308.209 481.15H284.02003V491.698H308.209Z" fill="#4F0717"/></svg>
+      </div>
+      <div>
+        <div>Criadero Hegora</div>
+      </div>
+    </div>
+    <div class="topbar-actions"></div>
+  </header>
+
+  <!-- ========== SIDEBAR ========== -->
+  <nav class="sidebar">
+    <button class="btn btn-primary nav-new-btn" onclick="openModalCaballo()" title="Nuevo ejemplar" style="margin-bottom:14px; justify-content:center">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <span>Nuevo ejemplar</span>
+    </button>
+    <button class="nav-item" data-view="tablero">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+      <span id="nav-tablero-label">0 caballos</span>
+    </button>
+    <button class="nav-item" data-view="ejemplares">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.5 5.2c-.7 0-1 .4-1.2.8l-.4 1-2 .1-1.5-.6c-.5-.3-1-.5-1.7-.5-1.6 0-2.6.7-3.4 1.6L8 9c-1.1.4-2 1-2.8 1.8-1.2 1.2-2 2.7-2.4 4.3-.2.7 0 1.3.4 1.7.4.4 1 .5 1.6.4l1.2-.3c.4 1 1.4 2.1 2.6 2.1.5 0 .8-.2 1-.5l.4-.6h2.3l.4.6c.2.3.5.5 1 .5 1.2 0 2.2-1 2.6-2.1l1.4-1c.4-.3.8-.7 1-1.2l.4-.9c.7-.4 1.2-1.1 1.4-1.9l.4-1.5c.3-1.4 0-2.8-.8-3.9-.4-.5-.5-1.2-.4-1.8l.2-.9c.1-.4-.1-.7-.5-.7z"/></svg>
+      <span>Ejemplares</span>
+    </button>
+  </nav>
+
+  <!-- ========== MAIN ========== -->
+  <main class="content" id="main"></main>
+</div>
+
+<!-- ========== MODAL ========== -->
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal"></div>
+</div>
+
+<!-- ========== TOAST ========== -->
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+
+/* ============================================================
+   ESTADO Y PERSISTENCIA
+   ============================================================ */
+const KEY = 'criadero_hegora_v2';
+
+// Datos semilla de los caballos del criadero (extraídos del archivo original)
+const SEED_HORSES = [
+  {nombre:'luna de miel', registro:'297952',  nacio:'2017-04-11', sexo:'H', padre:'', madre:''},
+  {nombre:'florencia',    registro:'361286',  nacio:'2019-08-21', sexo:'H', padre:'', madre:''},
+  {nombre:'lisboa',       registro:'364153',  nacio:'2021-07-29', sexo:'H', padre:'', madre:''},
+  {nombre:'sevilla',      registro:'',        nacio:'2021-12-28', sexo:'H', padre:'', madre:''},
+  {nombre:'praga',        registro:'364192',  nacio:'2021-07-23', sexo:'H', padre:'', madre:''},
+  {nombre:'marroquina',   registro:'361212',  nacio:'2017-05-03', sexo:'H', padre:'', madre:''},
+  {nombre:'positano',     registro:'361285',  nacio:'2019-08-17', sexo:'M', padre:'', madre:''},
+  {nombre:'oporto',       registro:'364150',  nacio:'2020-03-19', sexo:'M', padre:'', madre:''},
+  {nombre:'manchitas',    registro:'',        nacio:'2022-03-15', sexo:'H', padre:'', madre:''},
+  {nombre:'mate',         registro:'',        nacio:'2023-06-09', sexo:'M', padre:'', madre:''},
+  {nombre:'bavaro',       registro:'367505',  nacio:'2023-03-26', sexo:'M', padre:'', madre:''},
+  {nombre:'pompeya',      registro:'5034012', nacio:'2024-01-19', sexo:'H', padre:'', madre:''},
+  {nombre:'tokio',        registro:'5034050', nacio:'2024-03-16', sexo:'M', padre:'', madre:''},
+  {nombre:'babilonia',    registro:'5038014', nacio:'2024-04-06', sexo:'H', padre:'', madre:''},
+  {nombre:'limeña',       registro:'',        nacio:'2025-08-19', sexo:'H', padre:'', madre:''},
+];
+
+// Servicios reproductivos semilla (basados en los datos originales de inseminación)
+const SEED_SERVICIOS = [
+  {yegua:'luna de miel', padrillo:'',         fecha:'2025-10-01', metodo:'IA', notas:''},
+  {yegua:'florencia',    padrillo:'',         fecha:'2025-08-23', metodo:'IA', notas:''},
+  {yegua:'lisboa',       padrillo:'',         fecha:'2025-05-30', metodo:'IA', notas:''},
+];
+
+// Historial veterinario semilla
+const SEED_VET = [
+  {caballo:'luna de miel', tipo:'purga',   fecha:'2025-08-25', detalle:'', proximo:''},
+  {caballo:'luna de miel', tipo:'odonto',  fecha:'2025-09-06', detalle:'', proximo:''},
+  {caballo:'florencia',    tipo:'purga',   fecha:'2025-08-30', detalle:'', proximo:''},
+  {caballo:'sevilla',      tipo:'purga',   fecha:'2025-12-01', detalle:'', proximo:''},
+  {caballo:'sevilla',      tipo:'odonto',  fecha:'2026-01-23', detalle:'', proximo:''},
+  {caballo:'praga',        tipo:'purga',   fecha:'2025-12-01', detalle:'', proximo:''},
+  {caballo:'praga',        tipo:'odonto',  fecha:'2026-01-23', detalle:'', proximo:''},
+  {caballo:'marroquina',   tipo:'purga',   fecha:'2025-09-11', detalle:'', proximo:''},
+  {caballo:'marroquina',   tipo:'odonto',  fecha:'2025-09-12', detalle:'', proximo:''},
+  {caballo:'positano',     tipo:'purga',   fecha:'2025-08-30', detalle:'', proximo:''},
+  {caballo:'positano',     tipo:'odonto',  fecha:'2025-09-04', detalle:'', proximo:''},
+  {caballo:'oporto',       tipo:'odonto',  fecha:'2026-01-23', detalle:'', proximo:''},
+  {caballo:'bavaro',       tipo:'purga',   fecha:'2025-08-30', detalle:'', proximo:''},
+  {caballo:'bavaro',       tipo:'odonto',  fecha:'2025-09-12', detalle:'', proximo:''},
+  {caballo:'pompeya',      tipo:'purga',   fecha:'2025-12-01', detalle:'', proximo:''},
+  {caballo:'tokio',        tipo:'purga',   fecha:'2026-03-20', detalle:'', proximo:''},
+  {caballo:'babilonia',    tipo:'purga',   fecha:'2026-03-20', detalle:'', proximo:''},
+];
+
+// Adiestramientos semilla
+const SEED_ADIESTRA = [
+  {caballo:'bavaro',  fecha_inicio:'2026-02-02', notas:''},
+  {caballo:'pompeya', fecha_inicio:'2026-02-02', notas:''},
+];
+
+const state = {
+  horses: [],
+  servicios: [],
+  vet: [],
+  adiestra: [],
+  view: 'tablero',
+  query: '',
+  filter: 'todos',
+  detail: null,  // id de caballo seleccionado
+};
+
+function uid(prefix){ return (prefix||'x') + '_' + Math.random().toString(36).slice(2,9) + Date.now().toString(36); }
+
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if (raw){
+      const data = JSON.parse(raw);
+      state.horses    = data.horses    || [];
+      state.servicios = data.servicios || [];
+      state.vet       = data.vet       || [];
+      state.adiestra  = data.adiestra  || [];
+      // migración rápida: garantizar IDs
+      state.horses.forEach(h => { if(!h.id) h.id = uid('h') });
+      state.servicios.forEach(s => { if(!s.id) s.id = uid('s') });
+      state.vet.forEach(v => { if(!v.id) v.id = uid('v') });
+      state.adiestra.forEach(a => { if(!a.id) a.id = uid('a') });
+      return;
+    }
+  }catch(e){ console.warn('Error cargando estado', e); }
+  // semilla inicial
+  state.horses = SEED_HORSES.map(h => ({id: uid('h'), ...h, notas:''}));
+  const horseByName = n => state.horses.find(h => h.nombre === n);
+  state.servicios = SEED_SERVICIOS.map(s => {
+    const h = horseByName(s.yegua);
+    return {id: uid('s'), yegua_id: h ? h.id : null, padrillo: s.padrillo, fecha: s.fecha, metodo: s.metodo, parto_real:'', notas: s.notas};
+  });
+  state.vet = SEED_VET.map(v => {
+    const h = horseByName(v.caballo);
+    return {id: uid('v'), caballo_id: h ? h.id : null, tipo: v.tipo, fecha: v.fecha, detalle: v.detalle, proximo: v.proximo};
+  });
+  state.adiestra = SEED_ADIESTRA.map(a => {
+    const h = horseByName(a.caballo);
+    return {id: uid('a'), caballo_id: h ? h.id : null, fecha_inicio: a.fecha_inicio, notas: a.notas};
+  });
+  save();
+}
+
+function save(){
+  try{
+    localStorage.setItem(KEY, JSON.stringify({
+      horses: state.horses,
+      servicios: state.servicios,
+      vet: state.vet,
+      adiestra: state.adiestra,
+      savedAt: new Date().toISOString(),
+    }));
+  }catch(e){ toast('No se pudo guardar', 'err') }
+}
+
+/* ============================================================
+   HELPERS DE FECHAS Y EDAD
+   ============================================================ */
+const today = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+function parseDate(s){ if(!s) return null; const d = new Date(s+'T00:00:00'); return isNaN(d) ? null : d; }
+function addDays(s,n){ const d=parseDate(s); if(!d) return ''; d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
+function daysUntil(s){ const d=parseDate(s); if(!d) return null; return Math.round((d-today())/(1000*60*60*24)); }
+function monthsBetween(s, ref){
+  const d = parseDate(s); if(!d) return null;
+  const t = ref || today();
+  let m = (t.getFullYear()-d.getFullYear())*12 + (t.getMonth()-d.getMonth());
+  if (t.getDate() < d.getDate()) m--;
+  return Math.max(0, m);
+}
+function ageMonths(s){ return monthsBetween(s); }
+function fmtAgeMeses(m){
+  if (m == null) return '—';
+  if (m === 0) return 'recién nacido';
+  return `${m} ${m===1?'mes':'meses'}`;
+}
+function fmtAgeYM(m){
+  if (m == null) return '—';
+  if (m < 12) return `${m} ${m===1?'mes':'meses'}`;
+  const y = Math.floor(m/12), r = m - y*12;
+  return r === 0 ? `${y} año${y>1?'s':''}` : `${y} a · ${r} m`;
+}
+function fmtD(s){ if(!s) return '—'; const [y,m,d]=s.split('-'); return `${d}/${m}/${y}`; }
+function escapeHTML(s){ return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) }
+const cap = s => (s||'').replace(/\b\w/g, c => c.toUpperCase());
+
+/* ============================================================
+   LÓGICA DE NEGOCIO
+   ============================================================ */
+function getServiciosDeYegua(yegua_id){
+  return state.servicios.filter(s => s.yegua_id === yegua_id).sort((a,b) => (b.fecha||'').localeCompare(a.fecha||''));
+}
+function getVetDeCaballo(caballo_id){
+  return state.vet.filter(v => v.caballo_id === caballo_id).sort((a,b) => (b.fecha||'').localeCompare(a.fecha||''));
+}
+function getAdiestraDeCaballo(caballo_id){
+  return state.adiestra.filter(a => a.caballo_id === caballo_id).sort((a,b) => (b.fecha_inicio||'').localeCompare(a.fecha_inicio||''));
+}
+function getServicioActivo(yegua_id){
+  // El último servicio sin parto_real registrado
+  const list = getServiciosDeYegua(yegua_id);
+  return list.find(s => !s.parto_real) || null;
+}
+function getEstadoCaballo(h){
+  const r = {edad_meses: ageMonths(h.nacio), alerts: []};
+  // Reproducción
+  const serv = getServicioActivo(h.id);
+  if (serv){
+    const partoEst = addDays(serv.fecha, 340);
+    const du = daysUntil(partoEst);
+    r.servicio = serv;
+    r.parto_estimado = partoEst;
+    r.dias_para_parto = du;
+    if (du != null){
+      if (du > 30){
+        const meses_prenez = monthsBetween(serv.fecha);
+        r.alerts.push({color:'wood', icon:'preg', label:`Gestación ${meses_prenez} m`});
+      } else if (du >= 0 && du <= 30){
+        r.alerts.push({color:'gold', icon:'preg', label:`Parto en ${du} días`});
+      } else {
+        r.alerts.push({color:'terra', icon:'preg', label:`Parto vencido hace ${Math.abs(du)} d`});
+      }
+    }
+  }
+  // Veterinaria — alarmas desactivadas (solo se registra el historial, sin avisos por tiempo).
+  // Adiestramiento
+  const adi = getAdiestraDeCaballo(h.id);
+  if (adi.length){
+    const ult = adi[0];
+    const meses_inicio = ageMonths(h.nacio) - monthsBetween(ult.fecha_inicio);
+    const meses_entrenando = monthsBetween(ult.fecha_inicio);
+    r.adiestramiento = {fecha: ult.fecha_inicio, edad_inicio_meses: meses_inicio, meses_entrenando};
+  }
+  return r;
+}
+
+/* ============================================================
+   ICONOS SVG
+   ============================================================ */
+const ICN = {
+  horse: `<svg viewBox="0 0 512 512" fill="currentColor"><path d="M509.8 332.5l-69.9-164.3c-14.9-41.2-50.4-71-93-79.2 18-10.6 46.3-35.9 34.2-82.3-1.3-5-7.1-7.9-12.2-6.1L184.2 71.1C99.1 100.4 32.8 159.9 0 232l78.6 49.1c20.3 12.7 30.9 36.5 26.5 60-5.9 31.5 17.3 60.8 49.3 60.8h41.6v-50.9c0-7.8 4.7-14.8 11.9-17.8 23.7-9.7 39.6-32.2 40.1-57.9l28.4 8.4c-8.9 19.3-13.8 40.7-13.8 63.1V496c0 8.8 7.2 16 16 16h64c8.8 0 16-7.2 16-16v-80h64v80c0 8.8 7.2 16 16 16h64c8.8 0 16-7.2 16-16V364.3c0-10.9-2.2-21.4-6.2-31.8zM336 232c-13.3 0-24-10.7-24-24s10.7-24 24-24 24 10.7 24 24-10.7 24-24 24z"/></svg>`,
+  preg:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="4"/><path d="M5 21c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg>`,
+  purga: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2l8 8M19 5l1.5-1.5M4 20l4-4M14 8l-8 8 4 4 8-8"/></svg>`,
+  odonto:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5c-2-1.6-4.5-2-6-1.4C4 4.3 3 6.4 3.4 9.5c.2 1.6.7 3.3 1.4 5.2.5 1.4.7 2.4 1.4 4.5.4 1.4 1.4 2 2.3 1.7.7-.3 1-1 1.2-2.2.3-1.5.7-2.7 1.5-3 .8.3 1.2 1.5 1.5 3 .2 1.2.5 1.9 1.2 2.2.9.3 1.9-.3 2.3-1.7.7-2.1.9-3.1 1.4-4.5.7-1.9 1.2-3.6 1.4-5.2.4-3.1-.6-5.2-2.6-5.9-1.5-.6-4 .2-6 1.4z"/></svg>`,
+  examen:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+  add:   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+  edit:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`,
+  trash: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14H7L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>`,
+  back:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>`,
+  alert: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+};
+
+/* ============================================================
+   NAVEGACIÓN Y RENDER
+   ============================================================ */
+function setView(v){
+  state.view = v;
+  state.detail = null;
+  state.query = '';
+  state.filter = 'todos';
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.view === v));
+  render();
+}
+function render(){
+  const m = document.getElementById('main');
+  if (state.detail){
+    m.innerHTML = renderDetalle(state.detail);
+  } else {
+    switch(state.view){
+      case 'tablero':      m.innerHTML = renderTablero(); break;
+      case 'ejemplares':   m.innerHTML = renderEjemplares(); break;
+      case 'reproduccion': m.innerHTML = renderReproduccion(); break;
+      case 'veterinaria':  m.innerHTML = renderVeterinaria(); break;
+    }
+  }
+  updateNavTablero();
+}
+
+/* ============================================================
+   VISTA: TABLERO
+   ============================================================ */
+function renderTablero(){
+  // Filtro por búsqueda
+  const q = state.query.trim().toLowerCase();
+  let lista = state.horses.slice();
+  if (q) lista = lista.filter(h =>
+    h.nombre.toLowerCase().includes(q) || (h.registro||'').toLowerCase().includes(q)
+  );
+  if (state.filter === 'yeguas') lista = lista.filter(h => h.sexo === 'H');
+  if (state.filter === 'machos') lista = lista.filter(h => h.sexo === 'M');
+  if (state.filter === 'preadas') lista = lista.filter(h => getServicioActivo(h.id));
+  if (state.filter === 'alertas') lista = lista.filter(h => {
+    const s = getEstadoCaballo(h);
+    return s.alerts.some(a => a.color === 'terra' || a.color === 'gold');
+  });
+
+  // Ordenar por edad descendente
+  lista.sort((a,b) => (a.nacio||'').localeCompare(b.nacio||''));
+
+  const cards = lista.map(h => {
+    const est = getEstadoCaballo(h);
+    const alertsHTML = est.alerts.slice(0,3).map(a =>
+      `<span class="alert-pill alert-${a.color}">${ICN[a.icon]||''}${escapeHTML(a.label)}</span>`
+    ).join('');
+    return `
+      <div class="horse-card" onclick="openDetalle('${h.id}')">
+        <div class="hc-head">
+          <div>
+            <div class="hc-name">${escapeHTML(h.nombre)}</div>
+          </div>
+          <div class="hc-age-pill">${fmtAgeMeses(est.edad_meses)}</div>
+        </div>
+        ${alertsHTML ? `<div class="hc-alerts">${alertsHTML}</div>` : ''}
+      </div>
+    `;
+  }).join('');
+
+  return `
+    ${lista.length ? `<div class="cards-grid">${cards}</div>` :
+      `<div class="empty">${ICN.horse}<h3>Sin resultados</h3><div>Ajusta la búsqueda o el filtro para ver ejemplares.</div></div>`}
+  `;
+}
+
+/* ============================================================
+   VISTA: EJEMPLARES (tabla)
+   ============================================================ */
+function renderEjemplares(){
+  const q = state.query.trim().toLowerCase();
+  let lista = state.horses.slice();
+  if (q) lista = lista.filter(h =>
+    h.nombre.toLowerCase().includes(q) ||
+    (h.registro||'').toLowerCase().includes(q) ||
+    (h.padre||'').toLowerCase().includes(q) ||
+    (h.madre||'').toLowerCase().includes(q)
+  );
+  if (state.filter === 'yeguas') lista = lista.filter(h => h.sexo === 'H');
+  if (state.filter === 'machos') lista = lista.filter(h => h.sexo === 'M');
+  lista.sort((a,b) => a.nombre.localeCompare(b.nombre));
+
+  const rows = lista.map(h => {
+    const m = ageMonths(h.nacio);
+    return `
+      <tr class="clickable" onclick="openDetalle('${h.id}')">
+        <td class="cell-name">${escapeHTML(h.nombre)}</td>
+        <td>${h.registro ? escapeHTML(h.registro) : '<span class="cell-muted">—</span>'}</td>
+        <td>${h.sexo === 'H' ? 'Yegua' : h.sexo === 'M' ? 'Macho' : '<span class="cell-muted">—</span>'}</td>
+        <td>${fmtD(h.nacio)}</td>
+        <td>${fmtAgeYM(m)}</td>
+        <td class="text-cap">${h.padre ? escapeHTML(h.padre) : '<span class="cell-muted">—</span>'}</td>
+        <td class="text-cap">${h.madre ? escapeHTML(h.madre) : '<span class="cell-muted">—</span>'}</td>
+        <td class="actions">
+          <button class="btn btn-sm" onclick="event.stopPropagation();openModalCaballo('${h.id}')" title="Editar">${ICN.edit}</button>
+          <button class="btn btn-sm btn-danger" onclick="event.stopPropagation();confirmarBorrarCaballo('${h.id}')" title="Eliminar">${ICN.trash}</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  return `
+    <div style="display:flex;justify-content:flex-end;margin-bottom:16px">
+      <button class="btn btn-primary" onclick="exportarEjemplaresExcel()" title="Exportar a Excel">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Exportar a Excel
+      </button>
+    </div>
+
+    ${lista.length ? `
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Nombre</th><th>Registro</th><th>Sexo</th><th>Nacimiento</th><th>Edad</th><th>Padre</th><th>Madre</th><th></th>
+          </tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>` :
+      `<div class="empty">${ICN.horse}<h3>Sin ejemplares</h3><div>Agrega uno con el botón "Nuevo ejemplar".</div></div>`}
+  `;
+}
+
+/* ============================================================
+   VISTA: REPRODUCCIÓN
+   ============================================================ */
+function renderReproduccion(){
+  const q = state.query.trim().toLowerCase();
+  let servs = state.servicios.slice();
+  servs = servs.map(s => {
+    const yegua = state.horses.find(h => h.id === s.yegua_id);
+    return {...s, yegua_nombre: yegua ? yegua.nombre : '(sin yegua)'};
+  });
+  if (q) servs = servs.filter(s =>
+    s.yegua_nombre.toLowerCase().includes(q) ||
+    (s.padrillo||'').toLowerCase().includes(q)
+  );
+  if (state.filter === 'gestacion') servs = servs.filter(s => !s.parto_real);
+  if (state.filter === 'parto30')   servs = servs.filter(s => {
+    if (s.parto_real) return false;
+    const du = daysUntil(addDays(s.fecha, 340));
+    return du != null && du >= 0 && du <= 30;
+  });
+  if (state.filter === 'finalizadas') servs = servs.filter(s => s.parto_real);
+  servs.sort((a,b) => (b.fecha||'').localeCompare(a.fecha||''));
+
+  // Adiestramientos
+  let adis = state.adiestra.map(a => {
+    const c = state.horses.find(h => h.id === a.caballo_id);
+    const edadInicio = c && a.fecha_inicio ? monthsBetween(c.nacio, parseDate(a.fecha_inicio)) : null;
+    return {...a, caballo_nombre: c ? c.nombre : '(sin caballo)', edad_inicio_meses: edadInicio};
+  });
+  if (q) adis = adis.filter(a => a.caballo_nombre.toLowerCase().includes(q));
+  adis.sort((a,b) => (b.fecha_inicio||'').localeCompare(a.fecha_inicio||''));
+
+  const rowsServ = servs.map(s => {
+    const partoEst = addDays(s.fecha, 340);
+    const du = daysUntil(partoEst);
+    const meses = monthsBetween(s.fecha);
+    let estado = '<span class="alert-pill alert-wood">—</span>';
+    if (s.parto_real){
+      estado = `<span class="alert-pill alert-green">${ICN.preg}Parto registrado ${fmtD(s.parto_real)}</span>`;
+    } else if (du != null){
+      if (du > 30) estado = `<span class="alert-pill alert-wood">${ICN.preg}Gestación ${meses} m</span>`;
+      else if (du >= 0) estado = `<span class="alert-pill alert-gold">${ICN.preg}Parto en ${du} d</span>`;
+      else estado = `<span class="alert-pill alert-terra">${ICN.preg}Vencido ${Math.abs(du)} d</span>`;
+    }
+    return `
+      <tr>
+        <td class="cell-name">${escapeHTML(s.yegua_nombre)}</td>
+        <td>${s.padrillo ? escapeHTML(s.padrillo) : '<span class="cell-muted">Sin asignar</span>'}</td>
+        <td>${s.metodo === 'IA' ? 'Inseminación' : 'Monta'}</td>
+        <td>${fmtD(s.fecha)}</td>
+        <td>${fmtD(partoEst)}</td>
+        <td>${estado}</td>
+        <td class="actions">
+          <button class="btn btn-sm" onclick="openModalServicio('${s.id}')" title="Editar">${ICN.edit}</button>
+          <button class="btn btn-sm btn-danger" onclick="confirmarBorrarServicio('${s.id}')" title="Eliminar">${ICN.trash}</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  const rowsAdi = adis.map(a => `
+    <tr>
+      <td class="cell-name">${escapeHTML(a.caballo_nombre)}</td>
+      <td>${fmtD(a.fecha_inicio)}</td>
+      <td>${a.edad_inicio_meses != null ? fmtAgeYM(a.edad_inicio_meses) : '<span class="cell-muted">—</span>'}</td>
+      <td>${a.notas ? escapeHTML(a.notas) : '<span class="cell-muted">—</span>'}</td>
+      <td class="actions">
+        <button class="btn btn-sm" onclick="openModalAdiestra('${a.id}')" title="Editar">${ICN.edit}</button>
+        <button class="btn btn-sm btn-danger" onclick="confirmarBorrarAdiestra('${a.id}')" title="Eliminar">${ICN.trash}</button>
+      </td>
+    </tr>
+  `).join('');
+
+  return `
+    <div class="page-header">
+      <div>
+        <div class="page-title">${ICN.preg} Reproducción</div>
+        <div class="page-subtitle">Servicios reproductivos (340 días de gestación) y adiestramiento.</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick="openModalAdiestra()">${ICN.add} Adiestramiento</button>
+        <button class="btn btn-primary" onclick="openModalServicio()">${ICN.add} Nuevo servicio</button>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" placeholder="Buscar por yegua o padrillo..." value="${escapeHTML(state.query)}" oninput="state.query=this.value;render()">
+      </div>
+      <div class="filter-group">
+        ${[['todos','Todos'],['gestacion','En gestación'],['parto30','Parto ≤30 d'],['finalizadas','Finalizadas']].map(([f,l]) =>
+          `<button class="chip ${state.filter===f?'active':''}" onclick="state.filter='${f}';render()">${l}</button>`
+        ).join('')}
+      </div>
+    </div>
+
+    <h3 style="margin-bottom:10px;font-size:16px">Servicios reproductivos</h3>
+    ${servs.length ? `
+      <div class="table-wrap" style="margin-bottom:24px">
+        <table>
+          <thead><tr><th>Yegua</th><th>Padrillo</th><th>Método</th><th>Fecha servicio</th><th>Parto estimado</th><th>Estado</th><th></th></tr></thead>
+          <tbody>${rowsServ}</tbody>
+        </table>
+      </div>` :
+      `<div class="empty" style="margin-bottom:24px">${ICN.preg}<h3>Sin servicios</h3><div>Registra el primer servicio reproductivo.</div></div>`}
+
+    <h3 style="margin-bottom:10px;font-size:16px">Adiestramiento</h3>
+    ${adis.length ? `
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Caballo</th><th>Fecha inicio</th><th>Edad al inicio</th><th>Notas</th><th></th></tr></thead>
+          <tbody>${rowsAdi}</tbody>
+        </table>
+      </div>` :
+      `<div class="empty">${ICN.horse}<h3>Sin adiestramientos</h3><div>Registra el inicio de adiestramiento de un caballo.</div></div>`}
+  `;
+}
+
+/* ============================================================
+   VISTA: VETERINARIA
+   ============================================================ */
+function renderVeterinaria(){
+  const q = state.query.trim().toLowerCase();
+  let lista = state.vet.map(v => {
+    const c = state.horses.find(h => h.id === v.caballo_id);
+    return {...v, caballo_nombre: c ? c.nombre : '(sin caballo)'};
+  });
+  if (q) lista = lista.filter(v =>
+    v.caballo_nombre.toLowerCase().includes(q) ||
+    (v.detalle||'').toLowerCase().includes(q)
+  );
+  if (state.filter === 'purga')   lista = lista.filter(v => v.tipo === 'purga');
+  if (state.filter === 'odonto')  lista = lista.filter(v => v.tipo === 'odonto');
+  if (state.filter === 'examen')  lista = lista.filter(v => v.tipo === 'examen');
+  lista.sort((a,b) => (b.fecha||'').localeCompare(a.fecha||''));
+
+  const tipoLbl = {purga:'Desparasitación', odonto:'Odontología', examen:'Examen'};
+
+  const rows = lista.map(v => {
+    const meses = monthsBetween(v.fecha);
+    return `
+      <tr>
+        <td class="cell-name">${escapeHTML(v.caballo_nombre)}</td>
+        <td><span class="alert-pill alert-${v.tipo==='purga'?'wood':v.tipo==='odonto'?'gold':'green'}">${ICN[v.tipo]||ICN.examen}${tipoLbl[v.tipo]||v.tipo}</span></td>
+        <td>${fmtD(v.fecha)}</td>
+        <td>${meses != null ? `hace ${meses} ${meses===1?'mes':'meses'}` : '—'}</td>
+        <td>${v.proximo ? fmtD(v.proximo) : '<span class="cell-muted">—</span>'}</td>
+        <td>${v.detalle ? escapeHTML(v.detalle) : '<span class="cell-muted">—</span>'}</td>
+        <td class="actions">
+          <button class="btn btn-sm" onclick="openModalVet('${v.id}')" title="Editar">${ICN.edit}</button>
+          <button class="btn btn-sm btn-danger" onclick="confirmarBorrarVet('${v.id}')" title="Eliminar">${ICN.trash}</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  // Stats por tipo
+  const purgas = state.vet.filter(v => v.tipo === 'purga').length;
+  const odontos = state.vet.filter(v => v.tipo === 'odonto').length;
+  const examenes = state.vet.filter(v => v.tipo === 'examen').length;
+
+  return `
+    <div class="page-header">
+      <div>
+        <div class="page-title">${ICN.purga} Veterinaria</div>
+        <div class="page-subtitle">Historial sanitario: desparasitaciones, odontología y exámenes.</div>
+      </div>
+      <button class="btn btn-primary" onclick="openModalVet()">${ICN.add} Nuevo registro</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat wood"><div class="stat-icon">${ICN.purga}</div><div><div class="stat-num">${purgas}</div><div class="stat-label">Desparasitaciones</div></div></div>
+      <div class="stat gold"><div class="stat-icon">${ICN.odonto}</div><div><div class="stat-num">${odontos}</div><div class="stat-label">Odontologías</div></div></div>
+      <div class="stat green"><div class="stat-icon">${ICN.examen}</div><div><div class="stat-num">${examenes}</div><div class="stat-label">Exámenes</div></div></div>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" placeholder="Buscar por caballo o detalle..." value="${escapeHTML(state.query)}" oninput="state.query=this.value;render()">
+      </div>
+      <div class="filter-group">
+        ${[['todos','Todos'],['purga','Purgas'],['odonto','Odontología'],['examen','Exámenes']].map(([f,l]) =>
+          `<button class="chip ${state.filter===f?'active':''}" onclick="state.filter='${f}';render()">${l}</button>`
+        ).join('')}
+      </div>
+    </div>
+
+    ${lista.length ? `
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Caballo</th><th>Tipo</th><th>Fecha</th><th>Hace</th><th>Próximo</th><th>Detalle</th><th></th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>` :
+      `<div class="empty">${ICN.purga}<h3>Sin registros veterinarios</h3><div>Agrega purgas, controles odontológicos o exámenes.</div></div>`}
+  `;
+}
+
+/* ============================================================
+   VISTA: DETALLE DE CABALLO
+   ============================================================ */
+function renderDetalle(id){
+  const h = state.horses.find(x => x.id === id);
+  if (!h) { state.detail = null; return renderTablero(); }
+  const est = getEstadoCaballo(h);
+  const sexoLbl = h.sexo === 'H' ? 'Yegua' : h.sexo === 'M' ? 'Macho' : '—';
+  const servs = getServiciosDeYegua(h.id);
+  const vetList = getVetDeCaballo(h.id);
+  const adiList = getAdiestraDeCaballo(h.id);
+  const tipoLbl = {purga:'Desparasitación', odonto:'Odontología', examen:'Examen'};
+
+  return `
+    <div class="page-header">
+      <div>
+        <div class="page-title">
+          <button class="btn btn-icon" onclick="state.detail=null;render()" title="Volver">${ICN.back}</button>
+          <span class="text-cap">${escapeHTML(h.nombre)}</span>
+        </div>
+        <div class="page-subtitle">${sexoLbl} · ${h.registro ? 'Reg. '+escapeHTML(h.registro) : 'Sin registro'} · ${fmtAgeYM(est.edad_meses)}</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick="openModalCaballo('${h.id}')">${ICN.edit} Editar ficha</button>
+        <button class="btn btn-danger" onclick="confirmarBorrarCaballo('${h.id}')">${ICN.trash} Eliminar</button>
+      </div>
+    </div>
+
+    <div class="detail-grid">
+      <aside class="detail-side">
+        <h3>Ficha</h3>
+        <dl class="kv">
+          <dt>Nombre</dt><dd class="text-cap">${escapeHTML(h.nombre)}</dd>
+          <dt>Registro</dt><dd>${h.registro ? escapeHTML(h.registro) : '—'}</dd>
+          <dt>Sexo</dt><dd>${sexoLbl}</dd>
+          <dt>Nacimiento</dt><dd>${fmtD(h.nacio)}</dd>
+          <dt>Edad</dt><dd>${fmtAgeMeses(est.edad_meses)}</dd>
+          <dt>Padre</dt><dd class="text-cap">${h.padre ? escapeHTML(h.padre) : '—'}</dd>
+          <dt>Madre</dt><dd class="text-cap">${h.madre ? escapeHTML(h.madre) : '—'}</dd>
+        </dl>
+        ${h.notas ? `<div style="margin-top:14px;font-size:13px"><strong style="color:var(--wood-dark)">Notas:</strong><br>${escapeHTML(h.notas)}</div>` : ''}
+
+        ${est.alerts.length ? `
+          <div style="margin-top:16px">
+            <h3 style="font-size:14px">Alertas</h3>
+            <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">
+              ${est.alerts.map(a => `<span class="alert-pill alert-${a.color}">${ICN[a.icon]||''}${escapeHTML(a.label)}</span>`).join('')}
+            </div>
+          </div>
+        ` : ''}
+      </aside>
+
+      <div class="detail-main">
+
+        <section class="detail-block">
+          <div class="detail-block-head">
+            <h4>${ICN.preg} Reproducción</h4>
+            ${h.sexo === 'H' ? `<button class="btn btn-sm btn-primary" onclick="openModalServicio(null,'${h.id}')">${ICN.add} Servicio</button>` : ''}
+          </div>
+          ${servs.length ? `
+            <table>
+              <thead><tr><th>Padrillo</th><th>Método</th><th>Fecha</th><th>Parto estimado</th><th>Parto real</th><th></th></tr></thead>
+              <tbody>${servs.map(s => `
+                <tr>
+                  <td>${s.padrillo ? escapeHTML(s.padrillo) : '<span class="cell-muted">—</span>'}</td>
+                  <td>${s.metodo === 'IA' ? 'Inseminación' : 'Monta'}</td>
+                  <td>${fmtD(s.fecha)}</td>
+                  <td>${fmtD(addDays(s.fecha, 340))}</td>
+                  <td>${s.parto_real ? fmtD(s.parto_real) : '<span class="cell-muted">—</span>'}</td>
+                  <td class="actions">
+                    <button class="btn btn-sm" onclick="openModalServicio('${s.id}')">${ICN.edit}</button>
+                    <button class="btn btn-sm btn-danger" onclick="confirmarBorrarServicio('${s.id}')">${ICN.trash}</button>
+                  </td>
+                </tr>
+              `).join('')}</tbody>
+            </table>
+          ` : `<div class="text-muted" style="font-size:13px">${h.sexo === 'H' ? 'Sin servicios registrados.' : 'Solo aplica a yeguas.'}</div>`}
+        </section>
+
+        <section class="detail-block">
+          <div class="detail-block-head">
+            <h4>${ICN.horse} Adiestramiento</h4>
+            <button class="btn btn-sm btn-primary" onclick="openModalAdiestra(null,'${h.id}')">${ICN.add} Inicio</button>
+          </div>
+          ${adiList.length ? `
+            <table>
+              <thead><tr><th>Fecha inicio</th><th>Edad al inicio</th><th>Tiempo entrenando</th><th>Notas</th><th></th></tr></thead>
+              <tbody>${adiList.map(a => {
+                const edadInicio = monthsBetween(h.nacio, parseDate(a.fecha_inicio));
+                const tiempoEntrena = monthsBetween(a.fecha_inicio);
+                return `
+                  <tr>
+                    <td>${fmtD(a.fecha_inicio)}</td>
+                    <td>${fmtAgeYM(edadInicio)}</td>
+                    <td>${fmtAgeMeses(tiempoEntrena)}</td>
+                    <td>${a.notas ? escapeHTML(a.notas) : '<span class="cell-muted">—</span>'}</td>
+                    <td class="actions">
+                      <button class="btn btn-sm" onclick="openModalAdiestra('${a.id}')">${ICN.edit}</button>
+                      <button class="btn btn-sm btn-danger" onclick="confirmarBorrarAdiestra('${a.id}')">${ICN.trash}</button>
+                    </td>
+                  </tr>`;
+              }).join('')}</tbody>
+            </table>
+          ` : `<div class="text-muted" style="font-size:13px">Sin adiestramientos registrados.</div>`}
+        </section>
+
+        <section class="detail-block">
+          <div class="detail-block-head">
+            <h4>${ICN.purga} Veterinaria</h4>
+            <button class="btn btn-sm btn-primary" onclick="openModalVet(null,'${h.id}')">${ICN.add} Registro</button>
+          </div>
+          ${vetList.length ? `
+            <table>
+              <thead><tr><th>Tipo</th><th>Fecha</th><th>Hace</th><th>Próximo</th><th>Detalle</th><th></th></tr></thead>
+              <tbody>${vetList.map(v => {
+                const meses = monthsBetween(v.fecha);
+                return `
+                  <tr>
+                    <td><span class="alert-pill alert-${v.tipo==='purga'?'wood':v.tipo==='odonto'?'gold':'green'}">${ICN[v.tipo]||ICN.examen}${tipoLbl[v.tipo]||v.tipo}</span></td>
+                    <td>${fmtD(v.fecha)}</td>
+                    <td>${meses != null ? `${meses} ${meses===1?'mes':'meses'}` : '—'}</td>
+                    <td>${v.proximo ? fmtD(v.proximo) : '<span class="cell-muted">—</span>'}</td>
+                    <td>${v.detalle ? escapeHTML(v.detalle) : '<span class="cell-muted">—</span>'}</td>
+                    <td class="actions">
+                      <button class="btn btn-sm" onclick="openModalVet('${v.id}')">${ICN.edit}</button>
+                      <button class="btn btn-sm btn-danger" onclick="confirmarBorrarVet('${v.id}')">${ICN.trash}</button>
+                    </td>
+                  </tr>`;
+              }).join('')}</tbody>
+            </table>
+          ` : `<div class="text-muted" style="font-size:13px">Sin registros veterinarios.</div>`}
+        </section>
+
+      </div>
+    </div>
+  `;
+}
+
+function openDetalle(id){ state.detail = id; render(); }
+
+/* ============================================================
+   MODALES — CABALLO
+   ============================================================ */
+function openModalCaballo(id){
+  const h = id ? state.horses.find(x => x.id === id) : null;
+  const isEdit = !!h;
+  const data = h || {nombre:'', registro:'', sexo:'H', nacio:'', padre:'', madre:'', notas:''};
+  const html = `
+    <div class="modal-head">
+      <div class="modal-title">${isEdit ? 'Editar' : 'Nuevo'} ejemplar</div>
+      <button class="close-x" onclick="closeModal()">✕</button>
+    </div>
+    <form class="modal-body" id="formCaballo" onsubmit="return guardarCaballo(event,'${id||''}')">
+      <div class="field">
+        <label>Nombre <span style="color:var(--terracotta)">*</span></label>
+        <input type="text" name="nombre" value="${escapeHTML(data.nombre)}" required maxlength="60">
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label>Número de registro</label>
+          <input type="text" name="registro" value="${escapeHTML(data.registro)}" maxlength="30">
+        </div>
+        <div class="field">
+          <label>Sexo</label>
+          <select name="sexo">
+            <option value="H" ${data.sexo==='H'?'selected':''}>Yegua (hembra)</option>
+            <option value="M" ${data.sexo==='M'?'selected':''}>Macho</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Fecha de nacimiento <span style="color:var(--terracotta)">*</span></label>
+        <input type="date" name="nacio" value="${escapeHTML(data.nacio)}" required>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label>Padre</label>
+          <input type="text" name="padre" value="${escapeHTML(data.padre)}" maxlength="80">
+        </div>
+        <div class="field">
+          <label>Madre</label>
+          <input type="text" name="madre" value="${escapeHTML(data.madre)}" maxlength="80">
+        </div>
+      </div>
+      <div class="field">
+        <label>Notas</label>
+        <textarea name="notas" rows="3">${escapeHTML(data.notas)}</textarea>
+      </div>
+    </form>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="document.getElementById('formCaballo').requestSubmit()">${isEdit?'Guardar cambios':'Crear ejemplar'}</button>
+    </div>
+  `;
+  showModal(html);
+}
+function guardarCaballo(ev, id){
+  ev.preventDefault();
+  const f = ev.target;
+  const nombre = f.nombre.value.trim();
+  const nacio = f.nacio.value;
+  if (!nombre){ toast('El nombre es obligatorio', 'err'); return false; }
+  if (!nacio){ toast('La fecha de nacimiento es obligatoria', 'err'); return false; }
+  if (parseDate(nacio) > today()){ toast('La fecha de nacimiento no puede ser futura', 'err'); return false; }
+
+  const datos = {
+    nombre: nombre.toLowerCase(),
+    registro: f.registro.value.trim(),
+    sexo: f.sexo.value,
+    nacio,
+    padre: f.padre.value.trim(),
+    madre: f.madre.value.trim(),
+    notas: f.notas.value.trim(),
+  };
+  if (id){
+    const h = state.horses.find(x => x.id === id);
+    Object.assign(h, datos);
+    toast('Ejemplar actualizado', 'ok');
+  } else {
+    state.horses.push({id: uid('h'), ...datos});
+    toast('Ejemplar creado', 'ok');
+  }
+  save(); closeModal(); render();
+  return false;
+}
+function confirmarBorrarCaballo(id){
+  const h = state.horses.find(x => x.id === id);
+  if (!h) return;
+  if (!confirm(`¿Eliminar a "${h.nombre}"? Esta acción no se puede deshacer.\n\nLos servicios, adiestramientos y registros veterinarios asociados también se eliminarán.`)) return;
+  state.horses    = state.horses.filter(x => x.id !== id);
+  state.servicios = state.servicios.filter(s => s.yegua_id !== id);
+  state.vet       = state.vet.filter(v => v.caballo_id !== id);
+  state.adiestra  = state.adiestra.filter(a => a.caballo_id !== id);
+  if (state.detail === id) state.detail = null;
+  save(); render();
+  toast('Ejemplar eliminado', 'ok');
+}
+
+/* ============================================================
+   MODALES — SERVICIO
+   ============================================================ */
+function openModalServicio(id, preselYegua){
+  const s = id ? state.servicios.find(x => x.id === id) : null;
+  const isEdit = !!s;
+  const data = s || {yegua_id: preselYegua || '', padrillo:'', fecha:'', metodo:'IA', parto_real:'', notas:''};
+  const yeguas = state.horses.filter(h => h.sexo === 'H').sort((a,b) => a.nombre.localeCompare(b.nombre));
+  const html = `
+    <div class="modal-head">
+      <div class="modal-title">${isEdit ? 'Editar' : 'Nuevo'} servicio reproductivo</div>
+      <button class="close-x" onclick="closeModal()">✕</button>
+    </div>
+    <form class="modal-body" id="formServ" onsubmit="return guardarServicio(event,'${id||''}')">
+      <div class="field">
+        <label>Yegua <span style="color:var(--terracotta)">*</span></label>
+        <select name="yegua_id" required>
+          <option value="">— Selecciona —</option>
+          ${yeguas.map(y => `<option value="${y.id}" ${y.id===data.yegua_id?'selected':''}>${escapeHTML(cap(y.nombre))}</option>`).join('')}
+        </select>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label>Padrillo</label>
+          <input type="text" name="padrillo" value="${escapeHTML(data.padrillo)}" maxlength="80" placeholder="Nombre del padrillo">
+        </div>
+        <div class="field">
+          <label>Método</label>
+          <select name="metodo">
+            <option value="IA" ${data.metodo==='IA'?'selected':''}>Inseminación artificial</option>
+            <option value="MN" ${data.metodo==='MN'?'selected':''}>Monta natural</option>
+          </select>
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label>Fecha del servicio <span style="color:var(--terracotta)">*</span></label>
+          <input type="date" name="fecha" value="${escapeHTML(data.fecha)}" required>
+        </div>
+        <div class="field">
+          <label>Parto real (si nació)</label>
+          <input type="date" name="parto_real" value="${escapeHTML(data.parto_real)}">
+          <span class="help">Vacío = gestación en curso</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Notas</label>
+        <textarea name="notas" rows="2">${escapeHTML(data.notas)}</textarea>
+      </div>
+    </form>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="document.getElementById('formServ').requestSubmit()">${isEdit?'Guardar':'Crear'}</button>
+    </div>
+  `;
+  showModal(html);
+}
+function guardarServicio(ev, id){
+  ev.preventDefault();
+  const f = ev.target;
+  const yegua_id = f.yegua_id.value;
+  const fecha = f.fecha.value;
+  if (!yegua_id){ toast('Selecciona una yegua', 'err'); return false; }
+  if (!fecha){ toast('La fecha del servicio es obligatoria', 'err'); return false; }
+  if (parseDate(fecha) > today()){ toast('La fecha del servicio no puede ser futura', 'err'); return false; }
+  const datos = {
+    yegua_id,
+    padrillo: f.padrillo.value.trim(),
+    fecha,
+    metodo: f.metodo.value,
+    parto_real: f.parto_real.value || '',
+    notas: f.notas.value.trim(),
+  };
+  if (id){
+    const s = state.servicios.find(x => x.id === id);
+    Object.assign(s, datos);
+    toast('Servicio actualizado', 'ok');
+  } else {
+    state.servicios.push({id: uid('s'), ...datos});
+    toast('Servicio creado', 'ok');
+  }
+  save(); closeModal(); render();
+  return false;
+}
+function confirmarBorrarServicio(id){
+  if (!confirm('¿Eliminar este servicio?')) return;
+  state.servicios = state.servicios.filter(x => x.id !== id);
+  save(); render(); toast('Servicio eliminado', 'ok');
+}
+
+/* ============================================================
+   MODALES — VETERINARIA
+   ============================================================ */
+function openModalVet(id, preselCaballo){
+  const v = id ? state.vet.find(x => x.id === id) : null;
+  const isEdit = !!v;
+  const data = v || {caballo_id: preselCaballo || '', tipo:'purga', fecha:'', detalle:'', proximo:''};
+  const caballos = state.horses.slice().sort((a,b) => a.nombre.localeCompare(b.nombre));
+  const html = `
+    <div class="modal-head">
+      <div class="modal-title">${isEdit ? 'Editar' : 'Nuevo'} registro veterinario</div>
+      <button class="close-x" onclick="closeModal()">✕</button>
+    </div>
+    <form class="modal-body" id="formVet" onsubmit="return guardarVet(event,'${id||''}')">
+      <div class="field">
+        <label>Caballo <span style="color:var(--terracotta)">*</span></label>
+        <select name="caballo_id" required>
+          <option value="">— Selecciona —</option>
+          ${caballos.map(c => `<option value="${c.id}" ${c.id===data.caballo_id?'selected':''}>${escapeHTML(cap(c.nombre))}</option>`).join('')}
+        </select>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label>Tipo</label>
+          <select name="tipo">
+            <option value="purga"  ${data.tipo==='purga'?'selected':''}>Desparasitación</option>
+            <option value="odonto" ${data.tipo==='odonto'?'selected':''}>Odontología</option>
+            <option value="examen" ${data.tipo==='examen'?'selected':''}>Examen</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Fecha <span style="color:var(--terracotta)">*</span></label>
+          <input type="date" name="fecha" value="${escapeHTML(data.fecha)}" required>
+        </div>
+      </div>
+      <div class="field">
+        <label>Próxima fecha (opcional)</label>
+        <input type="date" name="proximo" value="${escapeHTML(data.proximo)}">
+      </div>
+      <div class="field">
+        <label>Detalle</label>
+        <textarea name="detalle" rows="3" placeholder="Producto aplicado, observaciones, hallazgos...">${escapeHTML(data.detalle)}</textarea>
+      </div>
+    </form>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="document.getElementById('formVet').requestSubmit()">${isEdit?'Guardar':'Crear'}</button>
+    </div>
+  `;
+  showModal(html);
+}
+function guardarVet(ev, id){
+  ev.preventDefault();
+  const f = ev.target;
+  const caballo_id = f.caballo_id.value;
+  const fecha = f.fecha.value;
+  if (!caballo_id){ toast('Selecciona un caballo', 'err'); return false; }
+  if (!fecha){ toast('La fecha es obligatoria', 'err'); return false; }
+  const datos = {
+    caballo_id,
+    tipo: f.tipo.value,
+    fecha,
+    proximo: f.proximo.value || '',
+    detalle: f.detalle.value.trim(),
+  };
+  if (id){
+    const v = state.vet.find(x => x.id === id);
+    Object.assign(v, datos);
+    toast('Registro actualizado', 'ok');
+  } else {
+    state.vet.push({id: uid('v'), ...datos});
+    toast('Registro creado', 'ok');
+  }
+  save(); closeModal(); render();
+  return false;
+}
+function confirmarBorrarVet(id){
+  if (!confirm('¿Eliminar este registro veterinario?')) return;
+  state.vet = state.vet.filter(x => x.id !== id);
+  save(); render(); toast('Registro eliminado', 'ok');
+}
+
+/* ============================================================
+   MODALES — ADIESTRAMIENTO
+   ============================================================ */
+function openModalAdiestra(id, preselCaballo){
+  const a = id ? state.adiestra.find(x => x.id === id) : null;
+  const isEdit = !!a;
+  const data = a || {caballo_id: preselCaballo || '', fecha_inicio:'', notas:''};
+  const caballos = state.horses.slice().sort((a,b) => a.nombre.localeCompare(b.nombre));
+  const html = `
+    <div class="modal-head">
+      <div class="modal-title">${isEdit ? 'Editar' : 'Nuevo'} adiestramiento</div>
+      <button class="close-x" onclick="closeModal()">✕</button>
+    </div>
+    <form class="modal-body" id="formAdi" onsubmit="return guardarAdiestra(event,'${id||''}')">
+      <div class="field">
+        <label>Caballo <span style="color:var(--terracotta)">*</span></label>
+        <select name="caballo_id" required>
+          <option value="">— Selecciona —</option>
+          ${caballos.map(c => `<option value="${c.id}" ${c.id===data.caballo_id?'selected':''}>${escapeHTML(cap(c.nombre))}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field">
+        <label>Fecha de inicio <span style="color:var(--terracotta)">*</span></label>
+        <input type="date" name="fecha_inicio" value="${escapeHTML(data.fecha_inicio)}" required>
+        <span class="help">La edad al inicio se calcula a partir de la fecha de nacimiento del caballo.</span>
+      </div>
+      <div class="field">
+        <label>Notas</label>
+        <textarea name="notas" rows="3">${escapeHTML(data.notas)}</textarea>
+      </div>
+    </form>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="document.getElementById('formAdi').requestSubmit()">${isEdit?'Guardar':'Crear'}</button>
+    </div>
+  `;
+  showModal(html);
+}
+function guardarAdiestra(ev, id){
+  ev.preventDefault();
+  const f = ev.target;
+  const caballo_id = f.caballo_id.value;
+  const fecha_inicio = f.fecha_inicio.value;
+  if (!caballo_id){ toast('Selecciona un caballo', 'err'); return false; }
+  if (!fecha_inicio){ toast('La fecha de inicio es obligatoria', 'err'); return false; }
+  const datos = {caballo_id, fecha_inicio, notas: f.notas.value.trim()};
+  if (id){
+    const a = state.adiestra.find(x => x.id === id);
+    Object.assign(a, datos);
+    toast('Adiestramiento actualizado', 'ok');
+  } else {
+    state.adiestra.push({id: uid('a'), ...datos});
+    toast('Adiestramiento creado', 'ok');
+  }
+  save(); closeModal(); render();
+  return false;
+}
+function confirmarBorrarAdiestra(id){
+  if (!confirm('¿Eliminar este adiestramiento?')) return;
+  state.adiestra = state.adiestra.filter(x => x.id !== id);
+  save(); render(); toast('Adiestramiento eliminado', 'ok');
+}
+
+/* ============================================================
+   IMPORT / EXPORT JSON
+   ============================================================ */
+function exportJSON(){
+  const data = {
+    horses: state.horses,
+    servicios: state.servicios,
+    vet: state.vet,
+    adiestra: state.adiestra,
+    exportedAt: new Date().toISOString(),
+    version: 'criadero_hegora_v2',
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const fecha = new Date().toISOString().slice(0,10);
+  a.href = url;
+  a.download = `criadero_hegora_${fecha}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('Exportación lista', 'ok');
+}
+function importJSON(ev){
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try{
+      const data = JSON.parse(e.target.result);
+      if (!data.horses || !Array.isArray(data.horses)) throw new Error('Formato inválido');
+      if (!confirm(`¿Reemplazar los datos actuales con la importación?\n\n${data.horses.length} ejemplares · ${(data.servicios||[]).length} servicios · ${(data.vet||[]).length} registros vet · ${(data.adiestra||[]).length} adiestramientos`)) return;
+      state.horses    = data.horses;
+      state.servicios = data.servicios || [];
+      state.vet       = data.vet       || [];
+      state.adiestra  = data.adiestra  || [];
+      // garantizar IDs
+      state.horses.forEach(h => { if(!h.id) h.id = uid('h') });
+      state.servicios.forEach(s => { if(!s.id) s.id = uid('s') });
+      state.vet.forEach(v => { if(!v.id) v.id = uid('v') });
+      state.adiestra.forEach(a => { if(!a.id) a.id = uid('a') });
+      save(); render();
+      toast('Datos importados', 'ok');
+    }catch(err){ toast('Archivo JSON inválido', 'err') }
+    ev.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+/* ============================================================
+   EXPORTAR EJEMPLARES A EXCEL
+   ============================================================ */
+function exportarEjemplaresExcel(){
+  if (typeof XLSX === 'undefined'){
+    toast('No se pudo cargar la librería de Excel (revisa tu conexión)', 'err');
+    return;
+  }
+  const lista = state.horses.slice().sort((a,b) => a.nombre.localeCompare(b.nombre));
+  if (!lista.length){ toast('No hay ejemplares para exportar', 'err'); return; }
+  const data = lista.map(h => ({
+    Nombre: cap(h.nombre),
+    Registro: h.registro || '',
+    Sexo: h.sexo === 'H' ? 'Yegua' : h.sexo === 'M' ? 'Macho' : '',
+    'Fecha nacimiento': h.nacio || '',
+    Edad: fmtAgeYM(ageMonths(h.nacio)),
+    Padre: cap(h.padre || ''),
+    Madre: cap(h.madre || ''),
+    Notas: h.notas || '',
+  }));
+  const ws = XLSX.utils.json_to_sheet(data);
+  // Anchos de columna razonables
+  ws['!cols'] = [
+    {wch:22},{wch:12},{wch:8},{wch:14},{wch:12},{wch:22},{wch:22},{wch:30}
+  ];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Ejemplares');
+  const fecha = new Date().toISOString().slice(0,10);
+  XLSX.writeFile(wb, `ejemplares_hegora_${fecha}.xlsx`);
+  toast('Excel exportado', 'ok');
+}
+
+/* ============================================================
+   MODAL UI
+   ============================================================ */
+function showModal(html){
+  document.getElementById('modal').innerHTML = html;
+  document.getElementById('overlay').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(){
+  document.getElementById('overlay').classList.remove('show');
+  document.body.style.overflow = '';
+}
+function toast(msg, kind){
+  const t = document.getElementById('toast');
+  t.className = 'toast show ' + (kind || 'info');
+  t.textContent = msg;
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+function updateNavTablero(){
+  const el = document.getElementById('nav-tablero-label');
+  if (!el) return;
+  const n = state.horses.length;
+  el.textContent = `${n} ${n === 1 ? 'caballo' : 'caballos'}`;
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+document.querySelectorAll('.nav-item').forEach(el => {
+  el.addEventListener('click', () => setView(el.dataset.view));
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+});
+load();
+setView('tablero');
+updateNavTablero();
+</script>
+
+</body>
+</html>

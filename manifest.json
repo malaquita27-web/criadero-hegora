@@ -1,0 +1,26 @@
+{
+  "name": "Criadero Hegora",
+  "short_name": "Hegora",
+  "description": "Administración del Criadero Hegora — ejemplares, reproducción, veterinaria.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F5EDE0",
+  "theme_color": "#4F0717",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
